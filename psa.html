@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>トレカ（PSA）利益計算</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#20242A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon180.png">
+<link rel="icon" href="icon192.png">
+<style>
+  :root{--ink:#20242A;--ink2:#3A424E;--accent:#C8453A;--accent-d:#A23429;--accent-soft:#F8DEDA;--bg:#F2EEE7;--card:#fff;--panel:#F7F3EB;
+    --border:#E5DCCC;--text:#282420;--muted:#877C6B;--profit:#127A44;--minus:#C0453B;}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg)}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;color:var(--text);-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom)}
+  .app{max-width:520px;margin:0 auto;background:var(--card)}
+  .head{background:linear-gradient(135deg,var(--ink),var(--ink2));color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 16px}
+  .eyebrow{font-size:10.5px;letter-spacing:2.2px;font-weight:700;color:var(--accent);text-transform:uppercase}
+  .titlerow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  h1{margin:3px 0 8px;font-size:19px;font-weight:800}
+  .back{color:#DED6C7;font-size:12px;text-decoration:none;border:1px solid rgba(255,255,255,.25);border-radius:9px;padding:6px 10px;white-space:nowrap}
+  .desc{margin:0;font-size:11px;line-height:1.55;color:#DED6C7}
+  .fx{margin-top:10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:8px 12px;display:none;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
+  .fx.on{display:flex}
+  .fx input{width:84px;border:0;border-radius:8px;padding:6px 8px;font-size:14px;font-weight:700;text-align:right}
+  .body{padding:14px 16px 18px}
+  .sec{font-size:11px;font-weight:800;color:var(--accent-d);letter-spacing:.5px;margin:16px 0 6px;border-bottom:1px solid var(--border);padding-bottom:4px}
+  .sec:first-child{margin-top:2px}
+  .row{display:flex;gap:10px}
+  .row>.field{flex:1;min-width:0}
+  .field{margin-bottom:10px}
+  .lbl{display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:4px}
+  .inp{width:100%;border:1px solid var(--border);border-radius:10px;padding:10px 11px;font-size:16px;font-family:inherit;background:#fff;color:var(--text)}
+  .inp:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+  .note{font-size:10.5px;color:var(--muted);line-height:1.5;margin-top:3px}
+  .plan{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.6}
+  .plan b{color:var(--accent-d)}
+  .res{margin-top:14px;border-radius:14px;overflow:hidden;border:1px solid var(--border)}
+  .big{background:var(--accent);color:#fff;padding:14px 16px}
+  .big .k{font-size:11.5px;font-weight:700;opacity:.9}
+  .big .v{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:2px}
+  .big .s{font-size:11px;opacity:.9;margin-top:2px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  td{padding:8px 14px;border-top:1px solid var(--border);font-variant-numeric:tabular-nums}
+  td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+  .plus{color:var(--profit)} .minus{color:var(--minus)}
+  .verdict{padding:10px 14px;font-size:12.5px;font-weight:700;border-top:1px solid var(--border)}
+  .ok{background:#E7F5EC;color:var(--profit)} .ng{background:#FBE7E4;color:var(--minus)}
+  details{margin-top:14px;font-size:12px;color:var(--muted)}
+  details table td{padding:5px 8px}
+  .btns{display:flex;gap:8px;margin-top:12px}
+  .btns button{flex:1;border:1px solid var(--border);background:#fff;border-radius:10px;padding:9px;font-size:12.5px;font-weight:700;font-family:inherit;cursor:pointer;color:var(--ink2)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="head">
+    <div class="eyebrow">Trading Card · PSA</div>
+    <div class="titlerow"><h1>トレカ（PSA）利益計算</h1><a class="back" id="backLink" href="index.html">← 利益計算に戻る</a></div>
+    <p class="desc">ポケカ・ワンピカ等のシングルを仕入れてPSA鑑定に出し、売るときの「仕入れ上限」と「期待利益」を出します。PSA10だけでなく、取れなかった場合も含めた平均で計算します。</p>
+    <div class="fx" id="fxBar"><span>為替 1$ = ¥ <span id="fxMeta" style="opacity:.75;font-size:10.5px"></span></span><input id="rate" type="number" step="0.01" inputmode="decimal"></div>
+  </div>
+
+  <div class="body">
+    <div class="sec">カード</div>
+    <div class="field"><label class="lbl" for="name">カード名（メモ）</label><input id="name" class="inp" type="text" placeholder="例：コイキングごっこピカチュウ"></div>
+
+    <div class="sec">売り先</div>
+    <div class="row">
+      <div class="field"><label class="lbl" for="channel">売り先</label>
+        <select id="channel" class="inp">
+          <option value="ebay">eBay（ドル）</option>
+          <option value="mercari">メルカリ</option>
+          <option value="snkrdunk">スニダン</option>
+          <option value="yahoo">ヤフオク</option>
+          <option value="shop">カードショップ買取</option>
+        </select></div>
+      <div class="field"><label class="lbl" for="fee">販売手数料（%）</label><input id="fee" class="inp" type="number" step="0.1" inputmode="decimal"></div>
+    </div>
+    <div class="note" id="feeNote"></div>
+
+    <div class="sec">相場（売れる値段）<span id="curLbl"></span></div>
+    <div class="row">
+      <div class="field"><label class="lbl" for="p10">PSA10の相場</label><input id="p10" class="inp" type="number" inputmode="decimal"></div>
+      <div class="field"><label class="lbl" for="r10">PSA10が取れる率（%）</label><input id="r10" class="inp" type="number" inputmode="decimal" placeholder="例 50"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label class="lbl" for="p9">PSA9の相場</label><input id="p9" class="inp" type="number" inputmode="decimal"></div>
+      <div class="field"><label class="lbl" for="r9">PSA9の率（%）</label><input id="r9" class="inp" type="number" inputmode="decimal" placeholder="空欄＝残り全部"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label class="lbl" for="p8">PSA8以下で売る値段</label><input id="p8" class="inp" type="number" inputmode="decimal" placeholder="空欄＝PSA9と同じ"></div>
+      <div class="field"><label class="lbl">PSA8以下の率</label><div class="inp" id="r8" style="background:var(--panel);color:var(--muted)">—</div></div>
+    </div>
+    <div class="note">率は、PSAの鑑定分布データや「ポケカPSA10研究所」などで調べた数字を入れます。古いカードほどPSA10の率は低くなります。甘く見積もらないのがコツです。PSA9の相場が分からないときは、素体（未鑑定）のショップ買取価格を目安にします。</div>
+
+    <div class="sec">PSA鑑定費用（PSAジャパン）</div>
+    <div class="row">
+      <div class="field"><label class="lbl" for="plan">プラン</label><select id="plan" class="inp"></select></div>
+      <div class="field"><label class="lbl" for="count">同時に出す枚数</label><input id="count" class="inp" type="number" inputmode="numeric" value="1"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label class="lbl" for="ship1">行きの送料（1回）</label><input id="ship1" class="inp" type="number" inputmode="numeric" value="1000"></div>
+      <div class="field"><label class="lbl" for="ret">返送料・保険（1枚）</label><input id="ret" class="inp" type="number" inputmode="numeric" value="1000"></div>
+    </div>
+    <div class="plan" id="planInfo"></div>
+
+    <div class="sec">販売時の費用・目標</div>
+    <div class="row">
+      <div class="field"><label class="lbl" for="sship">販売送料・梱包（円）</label><input id="sship" class="inp" type="number" inputmode="numeric" value="500"></div>
+      <div class="field"><label class="lbl" for="target">目標利益率（仕入値に対して%）</label><input id="target" class="inp" type="number" inputmode="decimal" value="10"></div>
+    </div>
+    <div class="field"><label class="lbl" for="cost">仕入れ値（円・分かれば）</label><input id="cost" class="inp" type="number" inputmode="numeric" placeholder="入れると期待利益と判定が出ます"></div>
+
+    <div class="res">
+      <div class="big"><div class="k">仕入れていい上限</div><div class="v" id="maxV">—</div><div class="s" id="maxS"></div></div>
+      <table id="tbl"></table>
+      <div class="verdict" id="verdict" style="display:none"></div>
+    </div>
+
+    <div class="btns"><button type="button" id="resetBtn">入力をリセット</button></div>
+
+    <details><summary>PSAジャパンの料金表（2026年11月時点・公式で最新を確認）</summary><table id="planTbl"></table>
+      <div class="note">ほかに事務手数料550円（1回の申し込みごと）と、送料・返送料・保険がかかります。申告価格は「予想グレードでの現実的な相場」で書きます。納期は「荷物到着のお知らせ」メールの日から数えるため、手元に戻るまでは表示より長くなります。</div></details>
+  </div>
+</div>
+
+<script>
+(function(){
+  // PSAジャパン（2026年11月時点）。申告価格の上限で選ぶ
+  var PLANS=[
+    {id:'value',name:'バリュー',fee:5980,cap:80000,days:'120営業日'},
+    {id:'standard',name:'スタンダード',fee:9980,cap:150000,days:'100営業日'},
+    {id:'priority',name:'プライオリティ',fee:11980,cap:250000,days:'80営業日'},
+    {id:'express',name:'エクスプレス',fee:29980,cap:400000,days:'25営業日'},
+    {id:'superexp',name:'スーパー・エクスプレス',fee:44980,cap:750000,days:'25営業日'},
+    {id:'premier',name:'プレミア',fee:89980,cap:1500000,days:'25営業日'},
+    {id:'premium1',name:'プレミアム1',fee:149980,cap:4000000,days:'25営業日'}
+  ];
+  var ADMIN=550;
+  var CH={
+    ebay:{fee:15.5,note:'eBayは落札手数料＋決済で合計15〜16%前後が目安。$200以上は鑑定機関（PSA）経由で届く仕組みです。海外送料を販売送料に入れてください。'},
+    mercari:{fee:10,note:'メルカリの販売手数料10%。すり替え防止のため、PSAの証明番号を写真に入れて出品します。'},
+    snkrdunk:{fee:10,note:'スニダンの手数料は条件で変わるので、出品画面の数字に直してください。'},
+    yahoo:{fee:10,note:'ヤフオクの落札手数料（会員種別で変わります）に直してください。'},
+    shop:{fee:0,note:'カードショップ買取は手数料なし。相場欄には買取価格を入れます。'}
+  };
+  var $=function(id){return document.getElementById(id);};
+  var ids=['name','channel','fee','p10','r10','p9','r9','p8','plan','count','ship1','ret','sship','target','cost','rate'];
+  var KEY='rekil-psa-v1';
+  var autoPlan=true;
+
+  PLANS.forEach(function(p){var o=document.createElement('option');o.value=p.id;o.textContent=p.name+'（¥'+p.fee.toLocaleString()+'）';$('plan').appendChild(o);});
+  var o2=document.createElement('option');o2.value='auto';o2.textContent='自動（申告価格から選ぶ）';$('plan').insertBefore(o2,$('plan').firstChild);
+  $('planTbl').innerHTML=PLANS.map(function(p){return '<tr><td>'+p.name+'</td><td>¥'+p.fee.toLocaleString()+'</td><td>〜¥'+p.cap.toLocaleString()+'</td><td>'+p.days+'</td></tr>';}).join('');
+
+  function n(id){var v=parseFloat($(id).value);return isFinite(v)?v:NaN;}
+  function yen(v){return (v<0?'−':'')+'¥'+Math.round(Math.abs(v)).toLocaleString();}
+  function isEbay(){return $('channel').value==='ebay';}
+  function rate(){var r=n('rate');return isEbay()?(r>0?r:NaN):1;}
+
+  function pickPlan(declared){
+    if($('plan').value!=='auto'){for(var i=0;i<PLANS.length;i++)if(PLANS[i].id===$('plan').value)return PLANS[i];}
+    for(var j=0;j<PLANS.length;j++)if(declared<=PLANS[j].cap)return PLANS[j];
+    return null;
+  }
+
+  function calc(){
+    var R=rate(), fee=(n('fee')||0)/100;
+    var p10=n('p10')*R, p9=n('p9')*R, p8raw=n('p8');
+    var p8=isFinite(p8raw)?p8raw*R:p9;
+    var r10=Math.min(Math.max(n('r10')||0,0),100)/100;
+    var r9in=n('r9'); var r9=isFinite(r9in)?Math.min(Math.max(r9in,0),100)/100:1-r10;
+    if(r10+r9>1) r9=Math.max(0,1-r10);
+    var r8=Math.max(0,1-r10-r9);
+    $('r8').textContent=Math.round(r8*1000)/10+'%';
+    var tbl=$('tbl'), ver=$('verdict');
+    if(!(p10>0)||!(r10>0)||!(p9>0)){ $('maxV').textContent='—'; $('maxS').textContent=isEbay()&&!(R>0)?'為替レートを入れてください':'PSA10の相場・率とPSA9の相場を入れてください'; tbl.innerHTML=''; ver.style.display='none'; $('planInfo').innerHTML='申告価格を入れると、プランと鑑定費用が出ます。'; save(); return; }
+
+    var plan=pickPlan(p10);
+    var cnt=Math.max(1,Math.round(n('count')||1));
+    var gradeFee=plan?plan.fee:NaN;
+    var gradeCost=gradeFee+ADMIN/cnt+(n('ship1')||0)/cnt+(n('ret')||0);
+    $('planInfo').innerHTML=plan?('申告価格 <b>'+yen(p10)+'</b>（PSA10の相場）→ <b>'+plan.name+'</b>（¥'+plan.fee.toLocaleString()+'・'+plan.days+'）<br>1枚あたりの鑑定費用一式 <b>'+yen(gradeCost)+'</b>（事務手数料・送料を枚数で割った分を含む）'):'申告価格が400万円を超えるため、PSA公式で上位プランの料金を確認してください。';
+    if(!plan){ $('maxV').textContent='—'; tbl.innerHTML=''; ver.style.display='none'; save(); return; }
+
+    var sship=n('sship')||0;
+    function net(price){return price*(1-fee)-sship;}
+    var ev=p10*r10+p9*r9+p8*r8;
+    var evNet=r10*net(p10)+r9*net(p9)+r8*net(p8);
+    var room=evNet-gradeCost;                      // 仕入値ゼロのときの期待手残り
+    var t=(n('target')||0)/100;
+    var maxBuy=room/(1+t);
+    $('maxV').textContent=maxBuy>0?yen(Math.floor(maxBuy/100)*100):'利益が出ません';
+    $('maxS').textContent='目標利益'+Math.round(t*100)+'%を確保できる仕入れ値の上限（100円未満切り捨て）';
+
+    var rows=[
+      ['平均で見込める売値（PSA10 '+Math.round(r10*100)+'%・9 '+Math.round(r9*100)+'%・8以下 '+Math.round(r8*100)+'%）',yen(ev)],
+      ['販売手数料（'+Math.round(fee*1000)/10+'%）・販売送料を引いた手取り',yen(evNet)],
+      ['PSA鑑定費用一式（1枚）','−'+yen(gradeCost)],
+      ['仕入れ値ゼロでの手残り（損益分岐の仕入れ値）',yen(room)]
+    ];
+    var cost=n('cost');
+    if(cost>0){
+      var prof=room-cost;
+      rows.push(['期待利益（平均）','<span class="'+(prof>=0?'plus':'minus')+'">'+yen(prof)+'（'+Math.round(prof/cost*1000)/10+'%）</span>']);
+      [['PSA10が取れたとき',p10],['PSA9だったとき',p9],['PSA8以下だったとき',p8]].forEach(function(x){
+        var v=net(x[1])-gradeCost-cost; rows.push([x[0],'<span class="'+(v>=0?'plus':'minus')+'">'+yen(v)+'</span>']);
+      });
+      // PSA10の率がいくらあれば元が取れるか
+      var a=net(p10), b=(r9+r8)>0?(r9*net(p9)+r8*net(p8))/(r9+r8):net(p9);
+      var be=(cost+gradeCost-b)/(a-b);
+      rows.push(['元が取れるPSA10の率',(a>b&&be<=1)?(be<=0?'0%（下のグレードでも黒字）':Math.ceil(be*1000)/10+'%以上'):'PSA10でも赤字']);
+      ver.style.display='block';
+      if(cost<=maxBuy){ver.className='verdict ok';ver.textContent='◎ 仕入れOK（上限より '+yen(maxBuy-cost)+' 安い）';}
+      else if(prof>=0){ver.className='verdict ng';ver.textContent='△ 利益は出る見込みだが目標'+Math.round(t*100)+'%に届かない（上限を '+yen(cost-maxBuy)+' 超え）';}
+      else{ver.className='verdict ng';ver.textContent='× 見送り（平均すると '+yen(-prof)+' の赤字）';}
+    } else { ver.style.display='none'; }
+    tbl.innerHTML=rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('');
+    save();
+  }
+
+  function setChannel(first){
+    var c=CH[$('channel').value];
+    if(!first) $('fee').value=c.fee;
+    $('feeNote').textContent=c.note;
+    $('fxBar').classList.toggle('on',isEbay());
+    $('curLbl').textContent=isEbay()?'（ドル）':'（円）';
+    ['p10','p9','p8'].forEach(function(id){$(id).placeholder=isEbay()?'$':'円';});
+    if(isEbay()&&!(n('rate')>0)) getRate();
+  }
+
+  function getRate(){
+    $('fxMeta').textContent='取得中…';
+    fetch('https://api.frankfurter.dev/v1/latest?from=USD&to=JPY',{cache:'no-store'}).then(function(r){return r.json();})
+      .then(function(d){ if(d&&d.rates&&d.rates.JPY){ if(!(n('rate')>0)) $('rate').value=Math.round(d.rates.JPY*100)/100; $('fxMeta').textContent='（'+(d.date||'')+' 自動）'; calc(); } })
+      .catch(function(){ $('fxMeta').textContent='（自動取得できません・手入力）'; });
+  }
+
+  // 入力はこの画面を開いている間だけ保持（閉じたらリセット＝利益計算ツールと同じ）
+  function save(){ try{var o={};ids.forEach(function(id){o[id]=$(id).value;});sessionStorage.setItem(KEY,JSON.stringify(o));}catch(e){} }
+  function load(){ try{var o=JSON.parse(sessionStorage.getItem(KEY)||'null'); if(o) ids.forEach(function(id){ if(o[id]!=null&&o[id]!=='') $(id).value=o[id]; }); return !!o;}catch(e){return false;} }
+
+  var had=load();
+  if(!had){ $('channel').value='ebay'; $('fee').value=CH.ebay.fee; $('plan').value='auto'; }
+  setChannel(true);
+  if(!$('fee').value) $('fee').value=CH[$('channel').value].fee;
+  $('channel').addEventListener('change',function(){setChannel(false);calc();});
+  ids.forEach(function(id){ $(id).addEventListener('input',calc); $(id).addEventListener('change',calc); });
+  $('resetBtn').addEventListener('click',function(){ try{sessionStorage.removeItem(KEY);}catch(e){} location.reload(); });
+  // 拡張機能の中（iframe）から開いた場合も戻れるように
+  if(/[?&]from=ext/.test(location.search)) $('backLink').href='index.html?from=ext';
+  calc();
+})();
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
+</body>
+</html>

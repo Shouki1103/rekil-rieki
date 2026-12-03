@@ -132,6 +132,7 @@
   /* 全販路（4面同時） */
   .mbtn-all{flex:1;border:0;background:transparent;color:#DED6C7;font-size:12px;font-weight:700;padding:9px 4px;border-radius:9px;cursor:pointer;font-family:inherit;transition:background .15s,color .15s;}
   .mbtn-all:hover{color:#fff;}
+  a.mbtn-card{text-decoration:none;text-align:center;display:block;color:#F3B7AF;}
   body.allmode .mbtn-all{background:var(--accent);color:#fff;}
   #allView{position:fixed;inset:0;z-index:60;background:#C9BCA2;display:none;flex-direction:column;}
   body.allmode #allView{display:flex;}
@@ -159,6 +160,7 @@
       <button class="mode-btn" data-m="retail" type="button">小売</button>
       <button class="mode-btn" data-m="wholesale" type="button">業販</button>
       <button class="mbtn-all" id="allBtn" type="button">全販路</button>
+      <a class="mbtn-all mbtn-card" id="cardBtn" href="psa.html">トレカ</a>
     </div>
     <p class="mode-desc" id="modeDesc"></p>
 
