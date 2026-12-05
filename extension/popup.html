@@ -1,12 +1,13 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><title>利益計算ツール</title>
 <style>
-html,body{margin:0;width:520px;height:600px;overflow:hidden;background:#20242A;font-family:-apple-system,"Segoe UI","Hiragino Sans","Noto Sans JP",Meiryo,sans-serif}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#20242A;font-family:-apple-system,"Segoe UI","Hiragino Sans","Noto Sans JP",Meiryo,sans-serif}
 .bar{display:flex;gap:6px;padding:6px 8px;background:#20242A}
 .bar button{flex:1;border:1px solid rgba(255,255,255,.2);background:transparent;color:#DED6C7;font-size:12px;font-weight:700;border-radius:8px;padding:6px;cursor:pointer}
 .bar button.on{background:#C1902F;color:#fff;border-color:#C1902F}
 .bar button#card.on{background:#C8453A;border-color:#C8453A}
-iframe{display:block;width:520px;height:558px;border:0;background:#F2EEE7}
+body{display:flex;flex-direction:column}
+iframe{display:block;width:100%;flex:1;min-height:0;border:0;background:#F2EEE7}
 </style></head><body>
 <div class="bar"><button id="main" class="on" type="button">利益計算</button><button id="card" type="button">トレカ（PSA）</button><button id="tab" type="button">別タブで開く ↗</button></div>
 <iframe id="f" src="https://shouki1103.github.io/rekil-rieki/"></iframe>
