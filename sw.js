@@ -1,4 +1,4 @@
-const C='rieki-v1.2.3';
+const C='rieki-v1.2.4';
 const FILES=['./','index.html','psa.html','manifest.json','icon180.png','icon192.png','icon512.png'];
 // 常に最新を取りに行く（ブラウザのHTTPキャッシュも使わない）。オフライン時だけ保存分を表示
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))));self.skipWaiting();});
