@@ -849,6 +849,6 @@
   Array.prototype.forEach.call(document.querySelectorAll('.mode-btn'),function(b){ b.addEventListener('click',exitAll); });
 })();
 </script>
-<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){});});}</script>
 </body>
 </html>

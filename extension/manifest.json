@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "利益計算ツール（ReKiL）",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "eBay・Catawiki・小売・業販・トレカ（PSA）の利益計算。アイコンを押すとサイドパネルで開きます。",
   "permissions": ["sidePanel"],
   "background": { "service_worker": "background.js" },
