@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>トレカ（PSA）利益計算</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#20242A">
+<meta name="theme-color" content="#0B0D10">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icon180.png">
@@ -53,6 +53,14 @@
   details table td{padding:5px 8px}
   .btns{display:flex;gap:8px;margin-top:12px}
   .btns button{flex:1;border:1px solid var(--border);background:#fff;border-radius:10px;padding:9px;font-size:12.5px;font-weight:700;font-family:inherit;cursor:pointer;color:var(--ink2)}
+
+  /* ===== 暗めの黒系配色（2026-12-07） ===== */
+  :root{--ink:#0B0D10;--ink2:#1B1F25;--bg:#0E1013;--card:#15181D;--panel:#1C2026;--border:#2A2F37;--border-strong:#363C46;--text:#E6E8EB;--muted:#8D949E;--profit:#3FCB7E;--minus:#FF6B5E;color-scheme:dark}
+  :root{--accent-soft:#3A1E1B}
+  .inp,.btns button{background:#1C2026;color:var(--text)}
+  .fx input{background:#20252C;color:var(--text)}
+  .ok{background:#12291C}.ng{background:#2E1614}
+  .back,.desc{color:#B9BFC7}.head{border-bottom:1px solid var(--border)}
 </style>
 </head>
 <body>
