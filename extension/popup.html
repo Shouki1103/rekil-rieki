@@ -3,13 +3,18 @@
 <style>
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#20242A;font-family:-apple-system,"Segoe UI","Hiragino Sans","Noto Sans JP",Meiryo,sans-serif}
 .bar{display:flex;gap:6px;padding:6px 8px;background:#20242A}
-.bar button{flex:1;border:1px solid rgba(255,255,255,.2);background:transparent;color:#DED6C7;font-size:12px;font-weight:700;border-radius:8px;padding:6px;cursor:pointer}
+.bar button{flex:1;white-space:nowrap;border:1px solid rgba(255,255,255,.2);background:transparent;color:#DED6C7;font-size:12px;font-weight:700;border-radius:8px;padding:6px;cursor:pointer}
 .bar button.on{background:#C1902F;color:#fff;border-color:#C1902F}
 .bar button#card.on{background:#C8453A;border-color:#C8453A}
 body{display:flex;flex-direction:column}
+.bar button.s{flex:0 0 auto;padding:6px 10px}
+.bar button:focus-visible{outline:2px solid #fff}
+#msg{display:none;padding:10px 12px;background:#FFF3D6;color:#5A3E00;font-size:13px;line-height:1.6}
+#msg.on{display:block}
 iframe{display:block;width:100%;flex:1;min-height:0;border:0;background:#F2EEE7}
 </style></head><body>
-<div class="bar"><button id="main" class="on" type="button">利益計算</button><button id="card" type="button">トレカ（PSA）</button><button id="tab" type="button">別タブで開く ↗</button></div>
+<div class="bar"><button id="main" class="on" type="button">利益計算</button><button id="card" type="button">トレカ（PSA）</button><button id="re" class="s" type="button" title="最新の画面を読み込み直します（入力は消えます）">↻ 最新</button><button id="tab" class="s" type="button" title="別タブで開く">↗</button></div>
+<div id="msg" role="status">インターネットにつながっていません。つながると自動で開きます。</div>
 <iframe id="f" src="about:blank"></iframe>
 <script src="popup.js"></script>
 </body></html>
