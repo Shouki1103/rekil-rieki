@@ -1,4 +1,4 @@
-const C='rieki-v1.3.0';
+const C='rieki-v1.3.1';
 const FILES=['./','index.html','psa.html','manifest.json','icon180.png','icon192.png','icon512.png','/rekil-stock/lib/tesuryo.js'];
 // 常に最新を取りに行く（ブラウザのHTTPキャッシュも使わない）。オフライン時だけ保存分を表示
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))));self.skipWaiting();});
